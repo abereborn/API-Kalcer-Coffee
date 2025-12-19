@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Edit Pegawai</title>
+  </head>
+  <body>
+    <h2>Edit Data Pegawai</h2>
+
+    <form th:action="@{/admin/pegawai/update}" method="post">
+      <input type="hidden" name="id" th:value="${pegawai.id}" />
+
+      <input type="text" name="nama" th:value="${pegawai.nama}" required />
+      <input type="text" name="jabatan" th:value="${pegawai.jabatan}" required />
+      <input type="number" name="umur" th:value="${pegawai.umur}" required />
+      <input type="text" name="domisili" th:value="${pegawai.domisili}" required />
+
+      <select name="status">
+        <option value="FULL_TIME" th:selected="${pegawai.status.name() == 'FULL_TIME'}">Full Time</option>
+        <option value="PART_TIME" th:selected="${pegawai.status.name() == 'PART_TIME'}">Part Time</option>
+      </select>
+
+      <button type="submit">Simpan Perubahan</button>
+    </form>
+
+    <a href="/admin/dashboard2">⬅ Kembali</a>
+  </body>
+</html>

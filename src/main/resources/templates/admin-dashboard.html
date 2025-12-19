@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KalcerCoffee-Owner</title>
+    <link rel="stylesheet" th:href="@{/css/admin-dashboard-style.css}" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="head">
+      <h1>Dashboard</h1>
+      <div class="content">
+        <h1>Kalcer<span>Coffee.</span></h1>
+      </div>
+      <div class="log">
+        <button id="logoutBtn" class="logout-header">
+          <p>Logout</p>
+          <i class="fa-solid fa-power-off"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+      <ul class="sidebar-links">
+        <a href="/admin/dashboard"><i class="fa-solid fa-users"></i>Data Pegawai</a>
+      </ul>
+    </nav>
+
+    <!-- Isi Content -->
+    <main class="main-content">
+      <div class="title">
+        <h1>Data Pegawai:</h1>
+      </div>
+
+      <div class="content">
+        <button class="btn-add" onclick="openAddModal()"><i class="fa-solid fa-plus"></i> Tambah Pegawai</button>
+
+        <section class="container">
+          <!-- Tabel Data Pegawai -->
+          <div class="table-container">
+            <h3>Daftar Pegawai (Full-time) Kalcer Coffee</h3>
+            <table class="pegawai-table">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Nama Pegawai</th>
+                  <th>Jabatan</th>
+                  <th>Umur</th>
+                  <th>Domisili</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="pegawai, stat : ${fullTimeList}">
+                  <td th:text="${stat.count}"></td>
+                  <td th:text="${pegawai.nama}"></td>
+                  <td th:text="${pegawai.jabatan}"></td>
+                  <td th:text="${pegawai.umur} + ' Tahun'"></td>
+                  <td th:text="${pegawai.domisili}"></td>
+
+                  <td class="aksi">
+                    <!-- EDIT -->
+                    <button
+                      class="btn-edit"
+                      th:data-id="${pegawai.id}"
+                      th:data-nama="${pegawai.nama}"
+                      th:data-jabatan="${pegawai.jabatan}"
+                      th:data-umur="${pegawai.umur}"
+                      th:data-domisili="${pegawai.domisili}"
+                      th:data-status="${pegawai.status}"
+                      onclick="openEditModal(this)"
+                    >
+                      <i class="fa-solid fa-pen"></i>
+                    </button>
+
+                    <!-- DELETE -->
+                    <form th:action="@{/admin/pegawai/delete/{id}(id=${pegawai.id})}" method="post" style="display: inline">
+                      <button type="submit" class="btn-delete">
+                        <i class="fa-solid fa-trash"></i>
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div class="content">
+        <section class="container">
+          <!-- Tabel Data Pegawai -->
+          <div class="table-container">
+            <h3>Daftar Pegawai (Part-Time) Kalcer Coffee</h3>
+            <table class="pegawai-table">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Nama Pegawai</th>
+                  <th>Jabatan</th>
+                  <th>Umur</th>
+                  <th>Domisili</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="pegawai, stat : ${partTimeList}">
+                  <td th:text="${stat.count}"></td>
+                  <td th:text="${pegawai.nama}"></td>
+                  <td th:text="${pegawai.jabatan}"></td>
+                  <td th:text="${pegawai.umur} + ' Tahun'"></td>
+                  <td th:text="${pegawai.domisili}"></td>
+
+                  <td class="aksi">
+                    <!-- EDIT -->
+                    <button
+                      class="btn-edit"
+                      th:data-id="${pegawai.id}"
+                      th:data-nama="${pegawai.nama}"
+                      th:data-jabatan="${pegawai.jabatan}"
+                      th:data-umur="${pegawai.umur}"
+                      th:data-domisili="${pegawai.domisili}"
+                      th:data-status="${pegawai.status}"
+                      onclick="openEditModal(this)"
+                    >
+                      <i class="fa-solid fa-pen"></i>
+                    </button>
+
+                    <!-- DELETE -->
+                    <form th:action="@{/admin/pegawai/delete/{id}(id=${pegawai.id})}" method="post" style="display: inline">
+                      <button type="submit" class="btn-delete">
+                        <i class="fa-solid fa-trash"></i>
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Alert Sukses -->
+    <div id="successOverlay" th:if="${success}">
+      <div class="success-box">
+        <i class="fa-solid fa-circle-check"></i>
+        <p th:text="${success}"></p>
+      </div>
+    </div>
+
+    <!-- Pop Up Modal Tambah/Edit Pegawai -->
+    <div id="pegawaiModal" class="popup-overlay">
+      <div class="popup-content" style="width: 400px">
+        <h3 id="modalTitle">Tambah Pegawai</h3>
+
+        <form id="pegawaiForm" method="post">
+          <input type="hidden" name="id" id="pegawaiId" />
+
+          <input type="text" id="nama" name="nama" placeholder="Nama" required />
+          <input type="text" id="jabatan" name="jabatan" placeholder="Jabatan" required />
+          <input type="number" id="umur" name="umur" placeholder="Umur" required />
+          <input type="text" id="domisili" name="domisili" placeholder="Domisili" required />
+
+          <select id="status" name="status" required>
+            <option value="FULL_TIME">Full Time</option>
+            <option value="PART_TIME">Part Time</option>
+          </select>
+
+          <div class="popup-actions">
+            <button type="submit" class="btn-confirm">Simpan</button>
+            <button type="button" class="btn-cancel" onclick="closeModal()">Batal</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Pop Up Konfirmasi -->
+    <div id="logoutPopup" class="popup-overlay">
+      <div class="popup-content">
+        <h3>Konfirmasi Logout</h3>
+        <p>Apakah kamu yakin ingin logout dari Dashboard Kalcer Coffee?</p>
+        <div class="popup-actions">
+          <button id="confirmLogout" class="btn-confirm">Ya, Logout</button>
+          <button id="cancelLogout" class="btn-cancel">Batal</button>
+        </div>
+      </div>
+    </div>
+    <!-- My Javascript -->
+    <script th:src="@{/js/admin-dashboard-script.js}"></script>
+  </body>
+</html>
